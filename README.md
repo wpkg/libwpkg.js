@@ -2,6 +2,48 @@
 
 Small library for work with WPKG XML configuration files.
 
+## Runtime and version
+
+This development version is 0.0.4. The local Git tag 0.0.3 still contains
+package version 0.0.2; the version bump does not create or alter any tag and
+does not publish to npm. Supported Node.js release lines are 22, 24 and 26.
+
+The CommonJS entry point exports `hosts`, `profiles` and `packages` as
+stateful singleton objects. `packages` is now exported as documented; direct
+imports of `src/Packages` still work. `import(filename)` is synchronous,
+appends records and returns the same object. `get()` returns the live array;
+`get(id)` returns the single matching record, an array for multiple matches,
+or an empty array if none match. `set(item)` appends the supplied item.
+Records retain the historical array-backed format, including checks, commands
+and exits. In particular, an exit's `code` attribute is exposed as `cmd`.
+To clear an instance, callers can use `instance.get().length = 0`.
+
+## XML input
+
+Imports accept regular UTF-8 files of at most 4 MiB, with a maximum nesting
+depth of 64 elements and 100,000 elements. The strict XML parser rejects
+malformed XML, invalid UTF-8, non-UTF-8 declarations, DTDs and custom
+entities. Standard XML entities are supported. These restrictions intentionally
+reject some inputs accepted by older versions. Read and parsing errors are
+thrown synchronously before records are appended. The library does not execute
+commands contained in XML; applications must treat their content as untrusted.
+
+## Development checks
+
+```sh
+npm ci
+npm test
+npm audit --audit-level=moderate
+npm run mutation
+```
+
+CI runs the tests and dependency audit on Node 22, 24 and 26. Stryker mutates
+the entry point and every source file without coverage-based filtering, runs at
+most two workers and requires a mutation score of at least 75%. Its temporary
+files and HTML report are stored under `.git`. The dev-only minimatch override
+is needed to avoid vulnerabilities in Stryker's declared version range; it
+should be revisited when Stryker updates that dependency.
+
     npm install --save libwpkg
 
 ## Small how to

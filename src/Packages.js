@@ -38,7 +38,7 @@ class Packages {
         for (let item of items) {
             // We do not need "new lines" only real items
             if (item.name) {
-                for (let command of item.childs) {
+                for (let command of item.childs || []) {
                     if (command.name) {
                         let result = [];
                         // Checks for commands
